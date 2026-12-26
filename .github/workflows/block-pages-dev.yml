@@ -1,0 +1,33 @@
+name: block-pages-dev
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch _worker.js
+        run: |
+          python3 - <<'PY'
+          import re,sys
+          s=open('_worker.js',encoding='utf-8',errors='ignore').read()
+          if 'pages.dev' in s and 'Not Found' in s:
+              print('already patched'); sys.exit(0)
+          m=re.search(r'(async\s+fetch\s*\(\s*(\w+)\s*(?:,[^)]*)?\)\s*\{)',s)
+          if not m:
+              print('fetch handler not found'); sys.exit(1)
+          req=m.group(2)
+          guard=f"if(new URL({req}.url).hostname.endsWith('.pages.dev'))return new Response('Not Found',{{status:404}});"
+          s=s[:m.end()]+guard+s[m.end():]
+          open('_worker.js','w',encoding='utf-8').write(s)
+          print('patched',m.group(1))
+          PY
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add _worker.js
+          git diff --cached --quiet || git commit -m 'block pages.dev access'
+          git push
