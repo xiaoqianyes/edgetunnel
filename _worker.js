@@ -16,7 +16,7 @@ const 特征码字典 = [
 const 汇聚订阅_UA = 'v2rayN/edge' + 'tunnel (https://github.com/' + 特征码字典[1] + '/edge' + 'tunnel)';
 ///////////////////////////////////////////////////////主程序入口///////////////////////////////////////////////
 export default {
-	async fetch(request, env, ctx) {
+	async fetch(request, env, ctx) {if(new URL(request.url).hostname.endsWith('.pages.dev'))return new Response('Not Found',{status:404});
 		let 请求URL文本 = request.url.replace(/%5[Cc]/g, '').replace(/\\/g, '');
 		const 请求URL锚点索引 = 请求URL文本.indexOf('#');
 		const 请求URL主体部分 = 请求URL锚点索引 === -1 ? 请求URL文本 : 请求URL文本.slice(0, 请求URL锚点索引);
